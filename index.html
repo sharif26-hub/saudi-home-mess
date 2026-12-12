@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087b3d">
+  <meta name="description" content="Mess Accounts - Saudi Home Mess">
+  <title>Mess Accounts</title>
+  <style>
+    :root{
+      --green:#087b3d; --green-dark:#006b32; --green-deep:#005b2c;
+      --green-light:#e9f8ef; --green-pale:#f4fbf6; --white:#fff;
+      --ink:#17251d; --muted:#66756c; --line:#dcebe1;
+      --shadow:0 3px 12px rgba(0,85,40,.10); --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#f2f8f4;color:var(--ink);font-family:Arial,"Noto Sans Bengali",sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:480px;min-height:100vh;margin:auto;background:#f7fbf8;box-shadow:0 0 24px #0b4b2520;position:relative;padding-bottom:78px}
+    .topbar{height:68px;padding:10px 16px;background:linear-gradient(110deg,var(--green-dark),var(--green));color:#fff;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+    .brandmark{width:44px;height:44px;flex:none}
+    .brandtext{font-weight:700;font-size:17px;line-height:1.15}
+    .brandtext small{display:block;font-weight:400;font-size:12px;margin-top:4px;opacity:.9}
+    .spacer{flex:1}
+    .avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--green);display:grid;place-items:center;font-size:21px;border:2px solid #d9f5e3}
+    .content{padding:14px}
+    .expense-banner{background:linear-gradient(115deg,#087b3d,#0b9a4d);border-radius:17px;padding:16px;color:#fff;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);margin-bottom:13px}
+    .coin{width:54px;height:54px;border-radius:50%;background:#ffd45b;color:#674700;display:grid;place-items:center;font-weight:800;font-size:16px;box-shadow:inset 0 -4px #e4a91b}
+    .banner-label{font-size:14px}.total{font-size:27px;font-weight:800;margin-top:3px}.sub{font-size:11px;opacity:.9;margin-top:3px}
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+    .tile{background:#fff;border:1px solid var(--line);border-radius:15px;min-height:94px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--green-dark);font-weight:700;text-align:center;padding:10px}
+    .tile .ico{font-size:30px;line-height:1}
+    .section-title{font-size:17px;font-weight:700;margin:16px 2px 9px;display:flex;align-items:center;gap:8px}
+    .table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{background:#e7f0eb;color:#263a2d;text-align:left;padding:10px 9px}
+    td{padding:9px;border-top:1px solid #edf3ef}
+    td:last-child,th:last-child{text-align:right}
+    .member-dot{display:inline-grid;place-items:center;width:25px;height:25px;background:#e1f5e8;color:var(--green);border-radius:50%;margin-right:7px;font-weight:700}
+    .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:70px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+    .navitem{border:0;background:none;color:#52665a;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:6px 4px}
+    .navitem b{font-size:22px;line-height:1}
+    .navitem.active{color:var(--green);font-weight:700}
+    .page{display:none}.page.active{display:block}
+    .page-title{display:flex;align-items:center;gap:10px;color:#fff;background:var(--green);padding:16px;font-size:18px;font-weight:700}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+    .field{margin:12px 0}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+    .field input,.field select{width:100%;border:1px solid #d7e8dd;border-radius:11px;padding:13px;background:#fbfefc;outline-color:var(--green)}
+    .btn{width:100%;border:0;border-radius:13px;padding:13px 16px;background:var(--green);color:#fff;font-weight:700;margin-top:8px;box-shadow:0 3px 7px #087b3d25}
+    .btn.secondary{background:#e8f7ed;color:var(--green-dark);border:1px solid #bde6ca}
+    .muted{color:var(--muted);font-size:12px}
+    .login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#e9f8ef 0%,#fff 48%,#087b3d 48%,#006b32 100%)}
+    .login-card{width:min(420px,100%);background:#fff;border-radius:23px;padding:24px 20px;box-shadow:0 10px 30px #003e1b35;text-align:center}
+    .big-logo{width:124px;height:124px;margin:0 auto 10px}
+    .login-card h1{font-size:24px;margin:4px 0 5px;color:#14271b}
+    .tagline{font-weight:700;color:var(--green);margin-bottom:18px}
+    .footer{font-size:13px;line-height:1.7;margin-top:17px;color:#eaffef}
+    .footer strong{font-size:14px}
+    .hidden{display:none!important}
+    @media(min-width:600px){body{padding:18px 0}.app{border-radius:22px;overflow:hidden;min-height:calc(100vh - 36px)}.bottom-nav{bottom:18px;border-radius:0 0 22px 22px}}
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <svg class="big-logo" viewBox="0 0 160 160" role="img" aria-label="Mess Accounts house and utensils logo">
+        <path d="M18 68 L80 18 L142 68" fill="none" stroke="#087b3d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M31 62 V119 H129 V62" fill="none" stroke="#087b3d" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M57 48 C51 38 54 27 62 19 C68 31 67 41 57 48Z" fill="#18a653"/>
+        <path d="M101 35 C104 20 117 13 132 15 C128 30 117 38 101 35Z" fill="#18a653"/>
+        <path d="M62 62 V108 M54 62 V80 M70 62 V80 M54 80 Q62 91 70 80" fill="none" stroke="#087b3d" stroke-width="7" stroke-linecap="round"/>
+        <path d="M96 62 C84 62 82 76 86 88 C88 95 92 99 92 108 H100 V98 C108 89 109 62 96 62Z" fill="#087b3d"/>
+        <path d="M18 128 Q78 111 142 128 Q87 153 18 128Z" fill="#18a653"/>
+        <path d="M24 132 Q80 120 136 132" fill="none" stroke="#9bdc4b" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <h1>Mess Accounts</h1>
+      <div class="tagline">Smart &amp; Simple</div>
+      <div class="field" style="text-align:left"><label for="userId">Member ID</label><input id="userId" autocomplete="username" placeholder="আপনার Member ID"></div>
+      <div class="field" style="text-align:left"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="আপনার Password"></div>
+      <button class="btn" type="button" onclick="showDemoHome()">লগইন</button>
+      <p class="muted">Firebase Authentication সংযোগ পরবর্তী ধাপে যুক্ত হবে।</p>
+    </div>
+    <div class="footer" style="position:absolute;bottom:12px;text-align:center">
+      <strong>Created by Sharif Mia</strong><br>Mobile: +966556153280
+    </div>
+  </section>
+
+  <main id="app" class="app hidden">
+    <header class="topbar">
+      <svg class="brandmark" viewBox="0 0 160 160" aria-label="Mess Accounts logo">
+        <path d="M18 68 L80 18 L142 68 M31 62 V119 H129 V62" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M57 48 C51 38 54 27 62 19 C68 31 67 41 57 48Z M101 35 C104 20 117 13 132 15 C128 30 117 38 101 35Z" fill="#a6e65d"/>
+        <path d="M62 62 V108 M54 62 V80 M70 62 V80 M54 80 Q62 91 70 80" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        <path d="M96 62 C84 62 82 76 86 88 C88 95 92 99 92 108 H100 V98 C108 89 109 62 96 62Z" fill="#fff"/>
+        <path d="M18 128 Q78 111 142 128 Q87 153 18 128Z" fill="#a6e65d"/>
+      </svg>
+      <div class="brandtext">Mess Accounts<small>Saudi Home Mess</small></div>
+      <div class="spacer"></div><div class="avatar">♙</div>
+    </header>
+
+    <section id="homePage" class="page active content">
+      <div class="expense-banner">
+        <div class="coin">SAR</div>
+        <div><div class="banner-label">মোট খরচ (Total Expense)</div><div class="total">950.00 SAR</div><div class="sub">চলতি মাসের সকল খরচের যোগফল</div></div>
+      </div>
+      <div class="tiles">
+        <button class="tile" onclick="openPage('entryPage')"><span class="ico">🛒</span>নতুন বাজার এন্ট্রি</button>
+        <button class="tile" onclick="openPage('reportPage')"><span class="ico">📊</span>মাসিক রিপোর্ট</button>
+        <button class="tile" onclick="openPage('adminPage')"><span class="ico">👥</span>সদস্য যোগ</button>
+        <button class="tile" onclick="openPage('reportPage')"><span class="ico">🔄</span>হিসাব বিবরণ</button>
+      </div>
+      <div class="section-title">👥 সদস্যদের খরচের তালিকা</div>
+      <div class="table-wrap"><table><thead><tr><th>নাম</th><th>মোট খরচ (SAR)</th></tr></thead><tbody>
+        <tr><td><span class="member-dot">শ</span>শরীফ</td><td>180.00</td></tr>
+        <tr><td><span class="member-dot">র</span>রহিম</td><td>150.00</td></tr>
+        <tr><td><span class="member-dot">ক</span>করিম</td><td>120.00</td></tr>
+        <tr><td><span class="member-dot">জ</span>জসিম</td><td>130.00</td></tr>
+        <tr><td><span class="member-dot">স</span>সুমন</td><td>120.00</td></tr>
+      </tbody></table></div>
+      <p class="muted">এগুলো শুধু ডিজাইন দেখানোর নমুনা হিসাব; বাস্তব Firebase ডেটা নয়।</p>
+    </section>
+
+    <section id="entryPage" class="page">
+      <div class="page-title">‹ &nbsp; নতুন বাজার এন্ট্রি</div>
+      <div class="content"><div class="panel">
+        <div class="field"><label>আপনার নাম: Member</label><input value="সদস্যের নাম (লগইনের পর আসবে)" disabled></div>
+        <div class="field"><label for="marketDate">তারিখ নির্বাচন করুন</label><input id="marketDate" type="date"></div>
+        <div class="field"><label for="marketItems">বাজারের বিবরণ লিখুন</label><input id="marketItems" placeholder="চাল, ডাল, তেল..."></div>
+        <div class="field"><label for="marketAmount">মোট টাকা (SAR)</label><input id="marketAmount" type="number" min="0" step="0.01" placeholder="যেমন 560"></div>
+        <button class="btn" onclick="alert('এন্ট্রি সংরক্ষণের জন্য Firebase সংযোগ পরবর্তী ধাপে যুক্ত হবে।')">✓ &nbsp; এন্ট্রি সংরক্ষণ করুন</button>
+      </div></div>
+    </section>
+
+    <section id="reportPage" class="page">
+      <div class="page-title">‹ &nbsp; রিপোর্ট</div>
+      <div class="content"><div class="panel">
+        <div class="field"><label>মাসিক রিপোর্ট</label><select><option>ডিসেম্বর, ২০২৬</option></select></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:22px;padding:14px">
+          <div style="width:130px;height:130px;border-radius:50%;background:conic-gradient(#14a94b 0 32%,#f0ad22 32% 58%,#2996db 58% 79%,#e44b55 79% 100%);display:grid;place-items:center"><div style="width:76px;height:76px;background:white;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:800">950<br><small>SAR</small></div></div>
+          <div class="muted">● শরীফ&nbsp; 32%<br>● রহিম&nbsp; 26%<br>● করিম&nbsp; 21%<br>● জসিম&nbsp; 11%<br>● সুমন&nbsp; 10%</div>
+        </div>
+        <h3>সদস্য অনুযায়ী খরচ</h3>
+        <p>শরীফ <b style="float:right">320 SAR</b></p><progress value="320" max="400" style="width:100%;accent-color:#087b3d"></progress>
+        <p>রহিম <b style="float:right">250 SAR</b></p><progress value="250" max="400" style="width:100%;accent-color:#18a653"></progress>
+        <p>করিম <b style="float:right">200 SAR</b></p><progress value="200" max="400" style="width:100%;accent-color:#e5a51b"></progress>
+        <button class="btn secondary" onclick="alert('PDF রিপোর্ট ফিচার পরবর্তী ধাপে তৈরি হবে।')">PDF ডাউনলোড</button>
+        <button class="btn" onclick="alert('Excel রিপোর্ট ফিচার পরবর্তী ধাপে তৈরি হবে।')">Excel ডাউনলোড</button>
+      </div></div>
+    </section>
+
+    <section id="adminPage" class="page">
+      <div class="page-title">‹ &nbsp; 👑 Admin Panel</div>
+      <div class="content"><div class="tiles">
+        <button class="tile" onclick="alert('সদস্য যোগ Firebase ধাপে যুক্ত হবে।')"><span class="ico">👤＋</span>সদস্য যোগ করুন</button>
+        <button class="tile" onclick="alert('সদস্য সম্পাদনা পরবর্তী ধাপে যুক্ত হবে।')"><span class="ico">📝</span>সদস্য সম্পাদনা করুন</button>
+        <button class="tile" onclick="openPage('reportPage')"><span class="ico">🔄</span>হিসাব রিসেট (নতুন মাস)</button>
+        <button class="tile" onclick="openPage('reportPage')"><span class="ico">🕘</span>পুরোনো রিপোর্ট দেখুন</button>
+      </div><div class="panel muted">Admin-এর অনুমতি ও ডেটা Export/Import Firebase এবং Security Rules যুক্ত করার পর সক্রিয় হবে।</div></div>
+    </section>
+
+    <section id="settingsPage" class="page">
+      <div class="page-title">‹ &nbsp; সেটিংস</div>
+      <div class="content"><div class="panel">
+        <h3>Mess Accounts</h3>
+        <p>Created by Sharif Mia</p><p>Mobile: +966556153280</p>
+        <button class="btn secondary" onclick="alert('প্রোফাইল ও পাসওয়ার্ড সেটিংস পরবর্তী ধাপে যুক্ত হবে।')">প্রোফাইল / পাসওয়ার্ড</button>
+        <button class="btn" onclick="location.reload()">লগআউট</button>
+      </div></div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="navitem active" data-page="homePage" onclick="openPage('homePage',this)"><b>⌂</b>হোম</button>
+      <button class="navitem" data-page="reportPage" onclick="openPage('reportPage',this)"><b>▥</b>রিপোর্ট</button>
+      <button class="navitem" data-page="adminPage" onclick="openPage('adminPage',this)"><b>♟</b>সদস্য</button>
+      <button class="navitem" data-page="settingsPage" onclick="openPage('settingsPage',this)"><b>⚙</b>সেটিংস</button>
+    </nav>
+  </main>
+
+  <script>
+    function showDemoHome(){
+      // Temporary visual preview only. Real sign-in must use Firebase Authentication.
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    }
+    function openPage(id,button){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      const page=document.getElementById(id); if(page) page.classList.add('active');
+      document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+      if(button) button.classList.add('active');
+      else { const nav=document.querySelector('.navitem[data-page="'+id+'"]'); if(nav) nav.classList.add('active'); }
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    document.getElementById('marketDate').value=new Date().toISOString().slice(0,10);
+  </script>
+</body>
+</html>
