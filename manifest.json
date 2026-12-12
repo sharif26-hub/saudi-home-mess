@@ -1,0 +1,13 @@
+
+{
+  "name": "Mess Management App",
+  "short_name": "Mess",
+  "description": "Mess Accounts and Expense Management",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#176b3a",
+  "icons": []
+}
