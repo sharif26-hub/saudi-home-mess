@@ -6,9 +6,11 @@ const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 initializeApp();
 
 const ADMIN_UID = '24BDYxsEI0UnOCJAFkt36ohbg0h2';
+
 const auth = getAuth();
 const db = getFirestore();
 
+// সৌদি মোবাইল নম্বর যাচাই
 function normalizePhone(value) {
   let phone = String(value || '').trim().replace(/\D/g, '');
 
@@ -28,10 +30,12 @@ function normalizePhone(value) {
   return phone;
 }
 
+// নতুন সদস্য তৈরি
 exports.createMemberAccount = onCall(
   { region: 'us-central1' },
   async (request) => {
 
+    // শুধু Admin সদস্য তৈরি করতে পারবেন
     if (!request.auth || request.auth.uid !== ADMIN_UID) {
       throw new HttpsError(
         'permission-denied',
@@ -59,37 +63,44 @@ exports.createMemberAccount = onCall(
 
     const email = `${phone}@saudihomemess.app`;
 
+    let userRecord = null;
+
     try {
-      const userRecord = await auth.createUser({
-        email,
-        password,
+      // Firebase Authentication-এ সদস্য তৈরি
+      userRecord = await auth.createUser({
+        email: email,
+        password: password,
         displayName: name,
         disabled: false
       });
 
-      try {
-        await db.collection('users').doc(userRecord.uid).set({
-          uid: userRecord.uid,
-          name,
-          phone,
-          role: 'member',
-          active: true,
-          createdAt: FieldValue.serverTimestamp()
-        });
-      } catch (error) {
-        await auth.deleteUser(userRecord.uid).catch(() => {});
-        throw error;
-      }
+      // Firestore-এ সদস্যের তথ্য সংরক্ষণ
+      await db.collection('users').doc(userRecord.uid).set({
+        uid: userRecord.uid,
+        name: name,
+        phone: phone,
+        role: 'member',
+        active: true,
+        createdAt: FieldValue.serverTimestamp()
+      });
 
       return {
         success: true,
         uid: userRecord.uid,
-        phone
+        name: name,
+        phone: phone
       };
 
     } catch (error) {
-      if (error instanceof HttpsError) throw error;
 
+      // Firestore-এ সমস্যা হলে তৈরি হওয়া Auth account মুছে ফেলা
+      if (userRecord) {
+        await auth.deleteUser(userRecord.uid).catch((deleteError) => {
+          console.error('Cleanup failed:', deleteError);
+        });
+      }
+
+      // আগে থেকেই নম্বর ব্যবহার করা হলে
       if (error.code === 'auth/email-already-exists') {
         throw new HttpsError(
           'already-exists',
@@ -97,11 +108,22 @@ exports.createMemberAccount = onCall(
         );
       }
 
-      console.error('createMemberAccount failed:', error);
+      // আগে থেকে তৈরি করা HttpsError ফেরত দেওয়া
+      if (error instanceof HttpsError) {
+        throw error;
+      }
 
+      // আসল সমস্যাটি Firebase Logs-এ দেখানো
+      console.error('createMemberAccount failed:', {
+        code: error.code,
+        message: error.message,
+        stack: error.stack
+      });
+
+      // আপাতত আসল error message দেখানো হচ্ছে
       throw new HttpsError(
         'internal',
-        'সদস্য তৈরি করা যায়নি। আবার চেষ্টা করুন।'
+        'সমস্যা: ' + (error.message || error.code || 'অজানা সমস্যা')
       );
     }
   }
